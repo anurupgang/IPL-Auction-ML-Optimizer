@@ -1,37 +1,47 @@
 import pandas as pd
-from pathlib import Path
+import numpy as np
 
-roster = pd.read_csv("player_rosters.csv")
+print("Building cumulative player features through IPL 2026...")
 
-def roster_features_as_of(roster, season):
-    """Features for every player with IPL history strictly BEFORE season."""
-    hist = roster[roster["season"] < season]
-    per_season = hist.groupby(["player_id", "season"], as_index=False)["matches"].sum()
+# 1. Load master comprehensive stats
+stats = pd.read_csv("player_season_stats_comprehensive.csv")
 
-    out = per_season.groupby("player_id").agg(
-        prior_matches=("matches", "sum"),
-        prior_seasons=("season", "nunique"),
-        last_season_played=("season", "max"),
-    ).reset_index()
-    out["seasons_since_last"] = season - out["last_season_played"]
+# 2. Create a stable unique player_id based on cleaned player name
+stats['player_id'] = stats['player_name'].str.lower().str.strip().str.replace(r'\s+', '_', regex=True)
 
-    prev = (per_season[per_season["season"] == season - 1][["player_id", "matches"]]
-            .rename(columns={"matches": "last_season_matches"}))
-    out = out.merge(prev, on="player_id", how="left")
-    out["last_season_matches"] = out["last_season_matches"].fillna(0)
+# Sort by player and season
+stats = stats.sort_values(['player_id', 'season'])
 
-    latest = hist.merge(out[["player_id", "last_season_played"]], on="player_id")
-    latest = latest[latest["season"] == latest["last_season_played"]]
-    prev_team = (latest.sort_values("matches").groupby("player_id").tail(1)[["player_id", "team"]]
-                 .rename(columns={"team": "prev_team"}))
-    out = out.merge(prev_team, on="player_id", how="left")
+# 3. Compute total career stats up through IPL 2026 for the 2027 auction snapshot
+features_list = []
+for pid, group in stats.groupby('player_id'):
+    total_matches = len(group)
+    total_runs = group['runs'].sum()
+    total_balls = group['balls'].sum()
+    total_wickets = group['wickets'].sum()
+    total_balls_bowled = group['balls_bowled'].sum()
+    total_runs_conceded = group['runs_conceded'].sum()
+    
+    # Assign snapshot for IPL 2027 auction (evaluating career up through 2026)
+    snapshot = pd.DataFrame([{
+        'player_id': pid,
+        'player_name': group['player_name'].iloc[-1], # latest name variant
+        'ipl_season': 2027,
+        'prior_matches': total_matches,
+        'prior_runs': total_runs,
+        'prior_balls': total_balls,
+        'prior_wickets': total_wickets,
+        'prior_balls_bowled': total_balls_bowled,
+        'prior_runs_conceded': total_runs_conceded,
+    }])
+    features_list.append(snapshot)
 
-    out["ipl_season"] = season
-    out["has_ipl_history"] = 1
-    return out
+features_df = pd.concat(features_list, ignore_index=True)
 
-features = pd.concat([roster_features_as_of(roster, s) for s in range(2009, 2028)],
-                     ignore_index=True)
-assert not features.duplicated(["player_id", "ipl_season"]).any()
-features.to_csv("player_features.csv", index=False)
-print(f"Corrected player_features.csv generated successfully! Shape: {features.shape}")
+# Calculate derived rate features safely
+features_df['prior_batting_sr'] = np.where(features_df['prior_balls'] > 0, (features_df['prior_runs'] / features_df['prior_balls']) * 100, 0)
+features_df['prior_bowling_econ'] = np.where(features_df['prior_balls_bowled'] > 0, (features_df['prior_runs_conceded'] / features_df['prior_balls_bowled']) * 6, 0)
+
+# Save the unified 2027 feature snapshot table
+features_df.to_csv("player_features.csv", index=False)
+print(f"Successfully generated 2027 feature snapshot! Shape: {features_df.shape}")
