@@ -177,6 +177,7 @@ def main(project_dir=PROJECT_DIR, forecast_season=FORECAST_SEASON):
     last_done = int(stats["season"].max())
     test_seasons = list(range(last_done - N_TEST_SEASONS + 1, last_done + 1))
     out = df[df["is_future"] & df["has_history"]][["player_id", "player_name", "seasons_since_last"]].copy()
+    
     for label, (target, elig, last_col, career_col) in TARGETS.items():
         train = evaluate(df, label, target, elig, last_col, career_col, test_seasons)
         model = make_model().fit(train[FEATS], train[target])
@@ -184,6 +185,12 @@ def main(project_dir=PROJECT_DIR, forecast_season=FORECAST_SEASON):
         name = label.replace(" ", "_")
         out.loc[fut.index, "forecast_" + name] = pd.Series(model.predict(fut[FEATS]), index=fut.index)   # by label
         out.loc[fut.index, "last_" + name] = fut[last_col]
+        
+    # Inject efficiency metrics (Strike Rate and Economy) into output table
+    fut_all = df[df["is_future"] & df["has_history"]]
+    out["sr"] = fut_all["sr_last1"].fillna(fut_all["prior_sr"])
+    out["econ"] = fut_all["econ_last1"].fillna(fut_all["prior_econ"])
+
     out = out.sort_values("forecast_runs_per_match", ascending=False)
     out_path = project_dir / f"performance_forecast_{forecast_season}.csv"
     out.to_csv(out_path, index=False)

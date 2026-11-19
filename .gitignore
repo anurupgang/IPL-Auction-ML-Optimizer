@@ -3,3 +3,4 @@ data/
 .ipynb_checkpoints/
 __pycache__/
 .env
+.virtual_documents/
