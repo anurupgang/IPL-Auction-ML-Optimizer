@@ -1,7 +1,6 @@
 import json
 from pathlib import Path
 import pandas as pd
-import numpy as np
 
 PROJECT_DIR = Path(r"D:\DataScience_Classes\IPL_Auction_Project")
 DATA_DIR = PROJECT_DIR / "data"
