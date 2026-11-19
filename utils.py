@@ -1,5 +1,4 @@
 import pandas as pd
-import numpy as np
 
 def score_pool(pool_csv_path, model_layer1, model_layer2=None):
     print(f"Loading auction pool from {pool_csv_path}...")
