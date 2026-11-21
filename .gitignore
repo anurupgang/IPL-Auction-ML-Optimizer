@@ -4,3 +4,9 @@ data/
 __pycache__/
 .env
 .virtual_documents/
+
+# Raw Cricsheet match JSONs & local archives
+data/
+*.zip
+.ipynb_checkpoints/
+__pycache__/
