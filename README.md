@@ -1,10 +1,11 @@
-# IPL 2027 Auction Price Prediction — Supervised Machine Learning Pipeline
+# IPL 2027 Mini-Auction Price Predictor
 
-An end-to-end Supervised Machine Learning project built with `scikit-learn` and `Streamlit` to predict player selection probability and clearing valuations for the IPL 2027 Mini-Auction across the official 282-player shortlist.
+Supervised ML pipeline and Streamlit lookup app for the IPL 2027 mini-auction (282 shortlisted players across 39 sets, 66 available slots, 25 overseas slots).
 
-## Methodology
-1. **Multi-League Feature Engineering (`multi_league_stats.py`):** Aggregates 2026 T20 performance across IPL, SMAT, ILT20, T20Is, SA20, BBL, and CPL using experience-tiered weighting (`0_IPL`, `<20 IPL`, `20–80 IPL`, `>80 IPL`).
-2. **Two-Stage Supervised ML (`train_auction_price.py`):**
-   - **Stage 1 (Classification):** `RandomForestClassifier` trained on `2021–2026` auction outcomes to estimate `SOLD` vs. `UNSOLD` probability.
-   - **Stage 2 (Regression):** `HistGradientBoostingRegressor` trained on `log1p`-transformed winning bids with dynamic role-scarcity features, validated via a leak-free 2026 holdout backtest (`RMSE: ₹4.12 Cr`, Spearman $\rho = 0.651$).
-3. **Interactive Deployment (`app.py`):** Streamlit dashboard displaying predicted clearing prices, franchise purse allocations, and an interactive ML feature estimator.
+## Pipeline Overview
+- **Data Engineering ()**: Aggregates 2021-2026 T20 match logs across IPL, SMAT, ILT20, T20I, SA20, BBL, and CPL into weighted player impact metrics.
+- **Model & Auction Simulation ()**: Two-stage  +  (2026 holdout RMSE: Rs 4.12 Cr, Spearman rho = 0.651) with sequential set-by-set franchise purse and overseas cap enforcement.
+- **Web App ()**: Streamlit search interface for player-level auction status, buyer, and price lookup alongside full squad and purse breakdowns.
+
+## Run Locally
+
