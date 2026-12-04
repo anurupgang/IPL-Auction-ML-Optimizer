@@ -152,7 +152,7 @@ def infer_role_bucket(row, pace_keys, spin_keys):
 def build_engineered_table(project_dir):
     project_dir = Path(project_dir)
     data_dir = project_dir / "data"
-    leagues = ["ipl", "smat", "t20i", "sa20", "bbl", "cpl"]
+    leagues = ["ipl", "smat", "ilt20", "t20i", "sa20", "bbl", "cpl"]
 
     pace_keys = {surname_initial_key(n) for n in KNOWN_PACE}
     spin_keys = {surname_initial_key(n) for n in KNOWN_SPIN}
@@ -251,10 +251,10 @@ def build_engineered_table(project_dir):
             w26, w25, w_oth = 0.00, 0.00, 1.00
         elif c_ipl < 20:
             tier = "UNDER_20_IPL"
-            w26, w25, w_oth = 0.55, 0.00, 0.45
+            w26, w25, w_oth = 0.40, 0.00, 0.60
         elif c_ipl <= 80:
             tier = "20_TO_80_IPL"
-            w26, w25, w_oth = 0.45, 0.00, 0.55
+            w26, w25, w_oth = 0.60, 0.00, 0.40
         else:
             tier = "OVER_80_IPL"
             w26, w25, w_oth = 0.55, 0.25, 0.20

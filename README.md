@@ -1,34 +1,10 @@
-# 🏏 IPL 2027 Auction Player Valuation & Analytics Pipeline
+# IPL 2027 Auction Price Prediction — Supervised Machine Learning Pipeline
 
-A modular machine learning and data analytics pipeline designed to predict player valuations and evaluate franchise squad fits for the upcoming IPL auction. Built using historical Cricsheet match records, domestic T20 leagues (SMAT, DPL, UPT20, TNPL), and global T20 leagues (ILT20, SA20, BBL, CPL).
+An end-to-end Supervised Machine Learning project built with `scikit-learn` and `Streamlit` to predict player selection probability and clearing valuations for the IPL 2027 Mini-Auction across the official 282-player shortlist.
 
----
-
-## 🚀 Project Overview & Architecture
-
-To ensure a clean, production-ready environment and avoid notebook clutter, the pipeline is split into modular execution layers:
-
-- **`ipl_auction_pipeline.ipynb`**: The primary, streamlined notebook used for running live auction pool simulations, retention list analyses, and valuation outputs.
-- **`utils.py`**: A dedicated external script housing core pipeline logic, including Cricsheet name normalization (`V Kohli`, `MS Dhoni`), feature merging, and missing value imputation wrappers.
-- **`player_features.csv`**: A cumulative historical feature matrix tracking key player metrics across seasons.
-- **`ipl_exploration_archive.ipynb`**: Deprecated sandbox containing historical code, exploratory data analysis (EDA), and initial prototyping steps.
-
----
-
-## 📊 Features Tracked
-
-The pipeline aggregates and evaluates players across several core dimensions:
-* **Experience & History:** Career seasons played, IPL history flag (`has_ipl_history`).
-* **Batting Performance:** Prior runs, balls faced, and career batting strike rates.
-* **Bowling Performance:** Prior wickets, balls bowled, runs conceded, and bowling economy.
-* **Valuation Layers:** Multi-layered predictive modeling (Base L1 valuation and franchise tactical fit scoring).
-
----
-
-## 🛠️ Quick Start & Usage
-
-1. **Clone the Repository & Activate Environment:**
-   ```bash
-   git clone [https://github.com/anurupgang/IPL-Auction-ML-Optimizer.git](https://github.com/your-username/IPL-Auction-ML-Optimizer.git)
-   cd IPL-Auction-ML-Optimizer
-   conda activate conda-ipl_auction_env
+## Methodology
+1. **Multi-League Feature Engineering (`multi_league_stats.py`):** Aggregates 2026 T20 performance across IPL, SMAT, ILT20, T20Is, SA20, BBL, and CPL using experience-tiered weighting (`0_IPL`, `<20 IPL`, `20–80 IPL`, `>80 IPL`).
+2. **Two-Stage Supervised ML (`train_auction_price.py`):**
+   - **Stage 1 (Classification):** `RandomForestClassifier` trained on `2021–2026` auction outcomes to estimate `SOLD` vs. `UNSOLD` probability.
+   - **Stage 2 (Regression):** `HistGradientBoostingRegressor` trained on `log1p`-transformed winning bids with dynamic role-scarcity features, validated via a leak-free 2026 holdout backtest (`RMSE: ₹4.12 Cr`, Spearman $\rho = 0.651$).
+3. **Interactive Deployment (`app.py`):** Streamlit dashboard displaying predicted clearing prices, franchise purse allocations, and an interactive ML feature estimator.
