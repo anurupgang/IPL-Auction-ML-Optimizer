@@ -15,6 +15,9 @@ sold_df = df[df["status_pred"] == "SOLD"].copy()
 tab_search, tab_full = st.tabs(["Player Auction Lookup", "Full Auction Dashboard & Analytics"])
 with tab_search:
     st.markdown("<h1 style='text-align: center; margin-top: 1.5rem;'>IPL 2027 Auction Price Predictor</h1>", unsafe_allow_html=True)
+    st.markdown("<h1 style='text-align: center; margin-top: 1.5rem;'>IPL 2027 Auction Price Predictor</h1>", unsafe_allow_html=True)
+    st.markdown("<p style='text-align: center; color: #9ca3af; margin-top: -0.5rem; margin-bottom: 1rem; font-size: 0.95rem;'>By Anurup Chakrabarti</p>", unsafe_allow_html=True)
+    st.markdown("<p style='text-align: center; color: gray;'>Search any of the 282 official shortlisted players to view predicted auction status, franchise buyer, and clearing price.</p>", unsafe_allow_html=True)
     st.markdown("<p style='text-align: center; color: gray;'>Search any of the 282 official shortlisted players to view predicted auction status, franchise buyer, and clearing price.</p>", unsafe_allow_html=True)
     _, mid, _ = st.columns([1, 2, 1])
     with mid:
